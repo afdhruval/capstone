@@ -4,6 +4,89 @@
 ![Architecture](https://img.shields.io/badge/architecture-Microservices-orange)
 ![Kubernetes](https://img.shields.io/badge/kubernetes-integrated-326ce5.svg?logo=kubernetes)
 
+## 🏗️ Enterprise Architecture Diagram
+
+```mermaid
+graph TD
+    %% Styling
+    classDef user fill:#2563eb,stroke:#1e40af,stroke-width:2px,color:#fff
+    classDef ingress fill:#059669,stroke:#047857,stroke-width:2px,color:#fff
+    classDef k8s fill:#326ce5,stroke:#1e40af,stroke-width:2px,color:#fff
+    classDef nodejs fill:#16a34a,stroke:#15803d,stroke-width:2px,color:#fff
+    classDef planned fill:#64748b,stroke:#475569,stroke-width:2px,color:#fff,stroke-dasharray: 5 5
+    classDef db fill:#0f766e,stroke:#115e59,stroke-width:2px,color:#fff
+    classDef react fill:#0ea5e9,stroke:#0369a1,stroke-width:2px,color:#fff
+    classDef pod fill:#eab308,stroke:#ca8a04,stroke-width:2px,color:#fff
+
+    %% External
+    User((🧑‍💻 User / Developer)):::user
+
+    %% Kubernetes Cluster
+    subgraph K8sCluster ["Kubernetes Cluster (Minikube / Cloud K8s)"]
+        direction TB
+
+        Ingress["🌐 NGINX Ingress Controller<br/>(Traffic Routing)"]:::ingress
+        
+        %% Main Sandbox Service
+        subgraph Orchestration ["Sandbox Orchestration Engine"]
+            direction TB
+            SandboxSvc["🔌 Sandbox Service<br/>(ClusterIP :80)"]:::k8s
+            SandboxAPI["⚙️ Sandbox API Server<br/>(Node.js / Express :3000)"]:::nodejs
+            K8sClient["🤖 K8s Client-Node API"]:::k8s
+            
+            SandboxSvc --> SandboxAPI
+            SandboxAPI --> K8sClient
+        end
+
+        %% Future Microservices
+        subgraph PlannedServices ["Supporting Microservices (Planned)"]
+            direction TB
+            Auth["🛡️ Auth Service"]:::planned
+            AI["🧠 AI Orchestration"]:::planned
+            Notif["🔔 Notifications"]:::planned
+        end
+
+        %% Database Layer
+        subgraph Database ["Data Persistence"]
+            MongoDB[("🗄️ MongoDB<br/>(Users, States, Metadata)")]:::db
+        end
+
+        %% Dynamically created pods
+        subgraph DynamicSandboxes ["Dynamically Provisioned Sandboxes"]
+            direction LR
+            Pod1["📦 User Sandbox Pod 1<br/>(React / Vite :5173)"]:::react
+            Pod2["📦 User Sandbox Pod N<br/>(React / Vite :5173)"]:::react
+            
+            DynamicSvc1["🔌 Dynamic K8s Svc<br/>(For Sandbox 1)"]:::k8s
+            DynamicSvc2["🔌 Dynamic K8s Svc<br/>(For Sandbox N)"]:::k8s
+
+            DynamicSvc1 -.-> Pod1
+            DynamicSvc2 -.-> Pod2
+        end
+        
+        %% K8s Control Plane
+        K8sControlPlane["⚙️ K8s API Server<br/>(Control Plane)"]:::k8s
+
+    end
+
+    %% Connections
+    User -->|HTTP/HTTPS Request| Ingress
+    Ingress -->|Path '/'| SandboxSvc
+    Ingress -.->|Dynamic Subdomains/Paths| DynamicSvc1
+    Ingress -.->|Dynamic Subdomains/Paths| DynamicSvc2
+    
+    SandboxAPI -->|Mongoose connection| MongoDB
+    SandboxAPI -.->|Authenticates with| Auth
+    SandboxAPI -.->|Triggers alerts via| Notif
+    SandboxAPI -.->|Leverages| AI
+    
+    K8sClient -->|createNamespacedPod()<br/>createNamespacedService()| K8sControlPlane
+    K8sControlPlane -->|Spawns| Pod1
+    K8sControlPlane -->|Spawns| Pod2
+    K8sControlPlane -->|Creates| DynamicSvc1
+    K8sControlPlane -->|Creates| DynamicSvc2
+```
+
 ## 📖 Overview
 The Capstone Project is a scalable, microservices-based cloud platform designed to provide on-demand, sandboxed execution environments. Similar to cloud IDEs like CodeSandbox or Replit, it leverages **Kubernetes** to dynamically spin up isolated, containerized workspaces for users on the fly. 
 
