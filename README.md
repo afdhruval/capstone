@@ -80,7 +80,7 @@ graph TD
     SandboxAPI -.->|Triggers alerts via| Notif
     SandboxAPI -.->|Leverages| AI
     
-    K8sClient -->|createNamespacedPod()<br/>createNamespacedService()| K8sControlPlane
+    K8sClient -->|"createNamespacedPod()<br/>createNamespacedService()"| K8sControlPlane
     K8sControlPlane -->|Spawns| Pod1
     K8sControlPlane -->|Spawns| Pod2
     K8sControlPlane -->|Creates| DynamicSvc1
