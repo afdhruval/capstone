@@ -117,9 +117,10 @@ This is the core engine of the platform, composed of two parts:
 
 ### 2. Infrastructure (`k8s`)
 Contains the declarative YAML configurations to deploy the main Sandbox Orchestrator:
-* `sandbox-deployment.yml`: Deploys the main orchestrator with strict resource limits (500m CPU, 400Mi RAM) and configures liveness/readiness probes targeting `/api/sandbox/health`.
-* `sandbox.service.yml`: A `ClusterIP` service routing internal cluster traffic on port 80 to the deployment on port 3000.
-* `ingress.yml`: An NGINX Ingress controller configuration routing root HTTP traffic (`/`) to the Sandbox service.
+* **`rbac.yml`**: Sets up a Kubernetes ServiceAccount (`resourse-manager`), Role, and RoleBinding with permissions to manage `pods` and `services`. This grants the Node.js orchestrator the necessary authorization to dynamically spawn sandboxes within the cluster.
+* **`sandbox-deployment.yml`**: Deploys the main orchestrator, explicitly assigning it the `resourse-manager` ServiceAccount. It uses the locally built template image (`imagePullPolicy: "Never"`), enforces strict resource limits (500m CPU, 400Mi RAM), and configures liveness/readiness probes targeting `/api/sandbox/health`.
+* **`sandbox.service.yml`**: A `ClusterIP` service routing internal cluster traffic on port 80 to the deployment on port 3000.
+* **`ingress.yml`**: An NGINX Ingress controller configuration routing root HTTP traffic (`/`) to the Sandbox service.
 
 ---
 
@@ -197,6 +198,7 @@ Apply the declarative manifests to your cluster:
 
 ```bash
 cd ../../k8s
+kubectl apply -f rbac.yml
 kubectl apply -f sandbox-deployment.yml
 kubectl apply -f sandbox.service.yml
 kubectl apply -f ingress.yml

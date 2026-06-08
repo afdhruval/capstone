@@ -12,11 +12,12 @@ spec:
   template:
     metadata:
       labels:
-        app: sandbox
+        app: sandbox  
     spec:
+      serviceAccountName: resourse-manager
       containers:
-        - image: sandbox:latest
-          imagePullPolicy: IfNotPresent
+        - image: "template:latest"
+          imagePullPolicy: "Never"
           name: main-sandbox-container
           resources:
             limits:

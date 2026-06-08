@@ -1,3 +1,4 @@
+// Import the configured Kubernetes Core V1 API client
 import { k8sCoreV1Api } from "./config.js";
 
 export async function createpod(sandboxId) {
@@ -5,16 +6,25 @@ export async function createpod(sandboxId) {
     metadata: {
       name: `sandbox-pod-${sandboxId}`,
       labels: {
-        app: `sandbox-${sandboxId}`,
+        app: "sandbox",
+        id: `sandbox-${sandboxId}`,
       },
     },
+
     spec: {
       containers: [
         {
           image: "template",
           imagePullPolicy: "IfNotPresent",
-          name: `sandbox-container`,
-          ports: [{ containerPort: 5173, name: "http" }],
+          name: "sandbox-container",
+
+          ports: [
+            {
+              containerPort: 5173,
+              name: "http",
+            },
+          ],
+
           resources: {
             limits: {
               cpu: "500m",
@@ -34,5 +44,6 @@ export async function createpod(sandboxId) {
     namespace: "default",
     body: podManifest,
   });
+
   return response;
 }
