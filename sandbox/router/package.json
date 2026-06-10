@@ -13,7 +13,6 @@
   "license": "ISC",
   "dependencies": {
     "express": "^5.2.1",
-    "http-proxy-middelware": "^0.0.1-security",
     "http-proxy-middleware": "^4.0.0",
     "morgan": "^1.10.1"
   },

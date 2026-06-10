@@ -38,8 +38,9 @@ app.post("/api/sandbox/start", async (req, res) => {
   return res.status(201).json({
     message: "Sandbox environment created successfully",
     sandboxId,
-    // Provide a preview URL that the frontend/router will use to connect to this specific sandbox
-    previeUrl: `https://${sandboxId}.preview.localhost`,
+    // nip.io provides free wildcard DNS: {sandboxId}.127.0.0.1.nip.io resolves to 127.0.0.1
+    // Port 32288 is the nginx ingress controller NodePort for HTTP
+    previewUrl: `http://${sandboxId}.127.0.0.1.nip.io:8080`,
   });
 });
 

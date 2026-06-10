@@ -35,9 +35,9 @@ app.get("/api/status/ready", (req, res) => {
 
 app.use((req, res, next) => {
   const host = req.headers.host;
+  // Extract the sandboxId from the subdomain (e.g., "abc123.preview.localhost" → "abc123")
   const sandboxId = host.split(".")[0];
-  getProxy(sandboxId)(req, res, next);
-
+  // Forward the request to the correct sandbox pod service — only call once
   return getProxy(sandboxId)(req, res, next);
 });
 

@@ -18,7 +18,7 @@ spec:
                 port:
                   number: 80
 
-    - host: "*.preview.localhost"
+    - host: "*.127.0.0.1.nip.io"
       http:
         paths:
           - pathType: Prefix
