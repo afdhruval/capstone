@@ -110,10 +110,54 @@ d:\Capstone
 ```
 
 ### 1. Sandbox Service (Active)
-This is the core engine of the platform, composed of two parts:
+This is the core engine of the platform, composed of the following components:
 
 * **Backend Orchestrator (`sandbox/server`)**: A Node.js/Express application. It exposes health APIs and utilizes `@kubernetes/client-node` to interact directly with the K8s cluster. It dynamically constructs manifests and spawns isolated Pods for users on demand.
-* **Base Template (`sandbox/template`)**: A React 19 application bundled with Vite. This acts as the baseline Docker image (`template:latest`). When a new sandbox is requested, the K8s cluster creates a new pod running this template, exposing it on port `5173`.
+* **Base Template (`sandbox/template`)**: A React 19 application bundled with Vite. This acts as the user's workspace UI, exposing it on port `5173`.
+* **Agent Server (`sandbox/agent`)**: An Express server running on port `3000` acting as a sidecar. It shares the same workspace volume as the template container, allowing it to inspect and manipulate user files (e.g., via APIs like `/list-files`).
+
+#### Sandbox Pod Architecture (Sidecar Pattern)
+
+To enable advanced features like an AI assistant or filesystem APIs, the dynamically provisioned Sandbox Pods use a **Multi-Container (Sidecar) Pattern**. Both the `template` and `agent` containers run in the same pod and share a common `emptyDir` volume mounted at `/workspace`. 
+
+```mermaid
+flowchart LR
+    %% Styles
+    classDef img color:#3b82f6,stroke:none,fill:none
+    classDef vol color:#22c55e,stroke:none,fill:none
+    classDef endpoint color:#22c55e,stroke:none,fill:none
+    classDef port color:#f97316,stroke:none,fill:none
+
+    TI["template<br/>[ image ]"]:::img
+    WV["workspace-volume<br/>{ Empty Folder }"]:::vol
+    AI["agent<br/>[ image ]"]:::img
+
+    subgraph C1 [container]
+        direction TB
+        W1["/workspace<br/>[ Empty folder ]"]:::vol
+        P1["port 5173"]:::port
+    end
+    style C1 fill:#171717,stroke:#f43f5e,stroke-width:2px,color:#f43f5e,rx:10,ry:10
+
+    subgraph C2 [container]
+        direction TB
+        W2["/workspace<br/>[ Empty folder ]<br/><span style='color:#f43f5e'>Agent / express server</span>"]:::vol
+        P2["port 3000"]:::port
+    end
+    style C2 fill:#171717,stroke:#f43f5e,stroke-width:2px,color:#f43f5e,rx:10,ry:10
+
+    PUI["Preview UI"]:::endpoint
+    APIs["APIs"]:::endpoint
+
+    TI --> C1
+    AI --> C2
+
+    WV --> W1
+    WV --> W2
+
+    C1 --> PUI
+    C2 --> APIs
+```
 
 ### 2. Infrastructure (`k8s`)
 Contains the declarative YAML configurations to deploy the main Sandbox Orchestrator:
